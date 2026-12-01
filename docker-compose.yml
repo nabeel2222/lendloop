@@ -1,0 +1,17 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=changeme
+      - LENDLOOP_HMAC_SECRET=${LENDLOOP_HMAC_SECRET:-dev-hmac-secret}
+      - CONVEX_SITE_URL=${CONVEX_SITE_URL:-http://host.docker.internal:3211}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+volumes:
+  n8n_data:

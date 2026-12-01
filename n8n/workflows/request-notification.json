@@ -1,0 +1,33 @@
+{
+  "name": "LendLoop - Request Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop-request-event",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.LENDLOOP_HMAC_SECRET;\nconst sig = $input.first().json.headers['x-lendloop-signature'];\nconst raw = JSON.stringify($input.first().json.body);\nconst expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');\nif (sig !== expected) throw new Error('Invalid HMAC signature');\nconst { requestId, event, status, toolName } = $input.first().json.body;\nreturn [{ json: { message: `[LendLoop] ${event}: ${toolName} (${requestId}) is now ${status}` } }];"
+      },
+      "name": "Verify HMAC & Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Verify HMAC & Format", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "LendLoop - Error Handler"
+  }
+}
